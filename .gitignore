@@ -1,0 +1,10 @@
+system/.env
+system/secrets/
+ml/raw/
+ml/data/
+ml/models/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+*.zip

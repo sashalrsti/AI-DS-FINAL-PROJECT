@@ -1,0 +1,194 @@
+# =====================================================================
+# Docker Swarm stack: the whole distributed system.
+#
+# Deploy (on the manager node, from the system/ folder):
+#     ./scripts/deploy.sh
+#
+# Which node runs what is decided by node LABELS (see GUIDE.md, Phase 5):
+#     front=true    Node A: nginx, gateways, RabbitMQ, MinIO, PostgreSQL primary
+#     replica=true  Node B: PostgreSQL read replica
+#     compute=true  Nodes B and C: inference workers
+# On a single laptop (Phase 4) one node gets all three labels.
+# =====================================================================
+
+x-common-env: &common-env
+  DB_USER: crop
+  DB_NAME: crop
+  DB_PASSWORD_FILE: /run/secrets/db_password
+  DB_PRIMARY_HOST: db-primary
+  DB_REPLICA_HOST: db-replica
+  RABBITMQ_HOST: rabbitmq
+  RABBITMQ_USER: ${RABBITMQ_USER}
+  RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+  MINIO_ENDPOINT: minio:9000
+  MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+  MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+
+services:
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "443:443"
+      - "80:80"
+    configs:
+      - source: nginx_conf
+        target: /etc/nginx/nginx.conf
+      - source: frontend_html
+        target: /usr/share/nginx/html/index.html
+      - source: nginx_key_script
+        target: /docker-entrypoint.d/40-api-key.sh
+        mode: 0555
+    secrets: [tls_cert, tls_key, api_key]
+    networks: [frontend]
+    deploy:
+      placement:
+        constraints: [node.labels.front == true]
+
+  gateway:
+    image: ${REGISTRY}/crop-gateway:${TAG}
+    build: ./gateway
+    environment:
+      <<: *common-env
+      API_KEY_FILE: /run/secrets/api_key
+    secrets: [db_password, api_key]
+    networks: [frontend, backend]
+    deploy:
+      replicas: 2
+      placement:
+        constraints: [node.labels.front == true]
+
+  worker:
+    image: ${REGISTRY}/crop-worker:${TAG}
+    build: ./worker
+    environment:
+      <<: *common-env
+      WORKER_ID: "{{.Node.Hostname}}-w{{.Task.Slot}}"   # e.g. node-b-w3
+      WORKER_THREADS: "1"                              # 1 worker = 1 CPU core
+    secrets: [db_password]
+    networks: [backend]
+    deploy:
+      replicas: 4
+      placement:
+        constraints: [node.labels.compute == true]
+        preferences:
+          - spread: node.id          # spread workers evenly over compute nodes
+      restart_policy:
+        condition: any
+        delay: 2s
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    volumes: [rabbit_data:/var/lib/rabbitmq]
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+    deploy:
+      placement:
+        constraints: [node.labels.front == true]
+
+  minio:
+    # MinIO no longer publishes new community images; this tag pulls the last one.
+    image: pgsty/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    volumes: [minio_data:/data]
+    networks: [backend]
+    deploy:
+      placement:
+        constraints: [node.labels.front == true]
+
+  db-primary:
+    image: postgres:16
+    command: >
+      postgres -c wal_level=replica -c max_wal_senders=10
+               -c wal_keep_size=256MB -c hot_standby=on
+    environment:
+      POSTGRES_USER: crop
+      POSTGRES_DB: crop
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    configs:
+      - source: db_schema
+        target: /docker-entrypoint-initdb.d/01_schema.sql
+      - source: db_replication
+        target: /docker-entrypoint-initdb.d/02_replication.sh
+    secrets: [db_password, repl_password]
+    volumes: [pg_primary:/var/lib/postgresql/data]
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "crop", "-d", "crop"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      placement:
+        constraints: [node.labels.front == true]
+
+  db-replica:
+    image: postgres:16
+    entrypoint: ["bash", "/replica-entrypoint.sh"]
+    environment:
+      POSTGRES_USER: crop
+      POSTGRES_DB: crop
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    configs:
+      - source: db_replica_entry
+        target: /replica-entrypoint.sh
+    secrets: [db_password, repl_password]
+    volumes: [pg_replica:/var/lib/postgresql/data]
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "crop", "-d", "crop"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    deploy:
+      placement:
+        constraints: [node.labels.replica == true]
+
+networks:
+  frontend:
+    driver: overlay
+  backend:
+    driver: overlay
+    attachable: true      # lets the experiment toolbox container join this network
+
+volumes:
+  rabbit_data:
+  minio_data:
+  pg_primary:
+  pg_replica:
+
+configs:
+  nginx_conf:
+    file: ./nginx/nginx.conf
+  frontend_html:
+    file: ./frontend/index.html
+  nginx_key_script:
+    file: ./nginx/40-api-key.sh
+  db_schema:
+    file: ./db/01_schema.sql
+  db_replication:
+    file: ./db/02_replication.sh
+  db_replica_entry:
+    file: ./db/replica-entrypoint.sh
+
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt
+  repl_password:
+    file: ./secrets/repl_password.txt
+  api_key:
+    file: ./secrets/api_key.txt
+  tls_cert:
+    file: ./secrets/tls.crt
+  tls_key:
+    file: ./secrets/tls.key

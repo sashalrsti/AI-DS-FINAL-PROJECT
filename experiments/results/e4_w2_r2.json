@@ -1,0 +1,16 @@
+{
+  "run_id": "e4_w2_r2",
+  "submitted": 300,
+  "done": 300,
+  "failed": 0,
+  "lost_still_queued": 0,
+  "loss_rate": 0.0,
+  "jobs_processed_more_than_once": 0,
+  "extra_attempts": 0,
+  "per_worker": {
+    "docker-desktop-w1": 154,
+    "docker-desktop-w2": 146
+  },
+  "mean_infer_ms": 219.5,
+  "throughput_jobs_per_s": 9.28
+}

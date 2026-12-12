@@ -1,0 +1,78 @@
+image_size: 224
+split_seed: 42
+max_per_class: 500
+healthy_class: healthy
+
+crops:
+  rice:
+    train:
+      root: raw/rice_train
+      classes:
+        "RiceyLeafDisease An Extensive Image Dataset of Diverse Rice Leaf Diseases from Different Regions of Bangladesh/Original/Original Images/Bacterial Leaf Blight": bacterial_leaf_blight
+        "RiceyLeafDisease An Extensive Image Dataset of Diverse Rice Leaf Diseases from Different Regions of Bangladesh/Original/Original Images/Brown Spot": brown_spot
+        "RiceyLeafDisease An Extensive Image Dataset of Diverse Rice Leaf Diseases from Different Regions of Bangladesh/Original/Original Images/Healthy Rice Leaf": healthy
+        "RiceyLeafDisease An Extensive Image Dataset of Diverse Rice Leaf Diseases from Different Regions of Bangladesh/Original/Original Images/Leaf Blast": leaf_blast
+        "RiceyLeafDisease An Extensive Image Dataset of Diverse Rice Leaf Diseases from Different Regions of Bangladesh/Original/Original Images/Leaf scald": leaf_scald
+        "RiceyLeafDisease An Extensive Image Dataset of Diverse Rice Leaf Diseases from Different Regions of Bangladesh/Original/Original Images/Narrow Brown Leaf Spot": narrow_brown_spot
+        "RiceyLeafDisease An Extensive Image Dataset of Diverse Rice Leaf Diseases from Different Regions of Bangladesh/Original/Original Images/Rice Hispa": rice_hispa
+        "RiceyLeafDisease An Extensive Image Dataset of Diverse Rice Leaf Diseases from Different Regions of Bangladesh/Original/Original Images/Sheath Blight": sheath_blight
+    cross:
+      riceleafbd:
+        root: raw/rice_cross_riceleafbd
+        classes:
+          "RiceLeafBD A Real-Field Image Dataset for Rice Lea/Original Images/Bacterial Leaf Blight": bacterial_leaf_blight
+          "RiceLeafBD A Real-Field Image Dataset for Rice Lea/Original Images/Brown Spot": brown_spot
+          "RiceLeafBD A Real-Field Image Dataset for Rice Lea/Original Images/Healthy Leaf": healthy
+
+  chili:
+    train:
+      root: raw/chili_train
+      classes:
+        "Chilli Leaf Disease Image Dataset for Classificati/Bacterial_Spot": bacterial_spot
+        "Chilli Leaf Disease Image Dataset for Classificati/Cercospora_Leaf_Spot": cercospora_leaf_spot
+        "Chilli Leaf Disease Image Dataset for Classificati/Curl_Virus": leaf_curl
+        "Chilli Leaf Disease Image Dataset for Classificati/Healthy_Leaf": healthy
+        "Chilli Leaf Disease Image Dataset for Classificati/Nutrition_Deficiency": nutrient_deficiency
+        "Chilli Leaf Disease Image Dataset for Classificati/Powdery_Mildew": powdery_mildew
+    cross:
+      bangladesh_smartphone:
+        root: raw/chili_cross_bangladesh
+        classes:
+          "Chili Leaf Disease Dataset Annotated Smartphone Im/Cercospora Leaf Spot": cercospora_leaf_spot
+          "Chili Leaf Disease Dataset Annotated Smartphone Im/Fresh Leaf": healthy
+          "Chili Leaf Disease Dataset Annotated Smartphone Im/Leaf Curl Disease": leaf_curl
+
+  tomato:
+    train:
+      root: raw/tomato_train
+      classes:
+        "Tomato___Bacterial_spot": bacterial_spot
+        "Tomato___Early_blight": early_blight
+        "Tomato___Late_blight": late_blight
+        "Tomato___Leaf_Mold": leaf_mold
+        "Tomato___Septoria_leaf_spot": septoria_leaf_spot
+        "Tomato___Spider_mites Two-spotted_spider_mite": spider_mites
+        "Tomato___Target_Spot": target_spot
+        "Tomato___Tomato_Yellow_Leaf_Curl_Virus": yellow_leaf_curl
+        "Tomato___Tomato_mosaic_virus": mosaic_virus
+        "Tomato___healthy": healthy
+    cross:
+      plantdoc:
+        root: raw/tomato_cross_plantdoc
+        classes:
+          "train/Tomato Early blight leaf": early_blight
+          "test/Tomato Early blight leaf": early_blight
+          "train/Tomato Septoria leaf spot": septoria_leaf_spot
+          "test/Tomato Septoria leaf spot": septoria_leaf_spot
+          "train/Tomato leaf": healthy
+          "test/Tomato leaf": healthy
+          "train/Tomato leaf bacterial spot": bacterial_spot
+          "test/Tomato leaf bacterial spot": bacterial_spot
+          "train/Tomato leaf late blight": late_blight
+          "test/Tomato leaf late blight": late_blight
+          "train/Tomato leaf mosaic virus": mosaic_virus
+          "test/Tomato leaf mosaic virus": mosaic_virus
+          "train/Tomato leaf yellow virus": yellow_leaf_curl
+          "test/Tomato leaf yellow virus": yellow_leaf_curl
+          "train/Tomato mold leaf": leaf_mold
+          "test/Tomato mold leaf": leaf_mold

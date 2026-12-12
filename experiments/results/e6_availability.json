@@ -1,0 +1,8 @@
+{
+  "reads_ok": 50,
+  "reads_total": 50,
+  "read_from": {
+    "replica": 50
+  },
+  "upload_status": 503
+}

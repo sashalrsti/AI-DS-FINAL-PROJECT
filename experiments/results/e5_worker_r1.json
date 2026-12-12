@@ -1,0 +1,28 @@
+{
+  "run_id": "e5_worker_r1",
+  "submitted": 971,
+  "done": 971,
+  "failed": 0,
+  "lost_still_queued": 0,
+  "loss_rate": 0.0,
+  "jobs_processed_more_than_once": 0,
+  "extra_attempts": 0,
+  "per_worker": {
+    "docker-desktop-w1": 295,
+    "docker-desktop-w2": 254,
+    "docker-desktop-w3": 177,
+    "docker-desktop-w4": 245
+  },
+  "mean_infer_ms": 539.7,
+  "window_s": 159.1,
+  "latency_p50_s": 1.529,
+  "latency_p95_s": 5.42,
+  "latency_mean_s": 1.925,
+  "throughput_jobs_per_s": 5.311,
+  "arrival_rate_per_s": 5.424,
+  "littles_law_predicted_L": 10.44,
+  "measured_avg_jobs_in_system": 10.29,
+  "pre_failure_throughput": 7.833,
+  "min_throughput_after_failure": 2.9,
+  "recovery_time_s": 5.9
+}

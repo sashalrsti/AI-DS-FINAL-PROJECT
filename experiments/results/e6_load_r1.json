@@ -1,0 +1,12 @@
+{
+  "run_id": "e6_load_r1",
+  "heartbeats": 298,
+  "never_seen": 0,
+  "lag_ms_p50": 5.82,
+  "lag_ms_p95": 29.44,
+  "lag_ms_max": 97.21,
+  "lag_ms_mean": 9.34,
+  "share_within_1s": 1.0,
+  "pg_replay_lag_ms_mean": 6.13,
+  "H5_p95_within_1s": true
+}

@@ -1,0 +1,25 @@
+{
+  "run_id": "e3_u50_r1",
+  "submitted": 1390,
+  "done": 1390,
+  "failed": 0,
+  "lost_still_queued": 0,
+  "loss_rate": 0.0,
+  "jobs_processed_more_than_once": 0,
+  "extra_attempts": 0,
+  "per_worker": {
+    "docker-desktop-w1": 356,
+    "docker-desktop-w2": 331,
+    "docker-desktop-w3": 352,
+    "docker-desktop-w4": 351
+  },
+  "mean_infer_ms": 286.7,
+  "window_s": 99.8,
+  "latency_p50_s": 1.231,
+  "latency_p95_s": 4.08,
+  "latency_mean_s": 1.543,
+  "throughput_jobs_per_s": 11.438,
+  "arrival_rate_per_s": 11.708,
+  "littles_law_predicted_L": 18.06,
+  "measured_avg_jobs_in_system": 17.72
+}

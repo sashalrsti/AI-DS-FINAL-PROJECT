@@ -1,0 +1,5 @@
+# Google Colab already has tensorflow, numpy, pandas, scikit-learn,
+# matplotlib, pillow and scipy. Only these need installing there:
+imagehash
+statsmodels
+pyyaml

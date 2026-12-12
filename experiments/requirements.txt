@@ -1,0 +1,3 @@
+# For your laptop (load generator):  pip install -r requirements.txt
+locust
+httpx

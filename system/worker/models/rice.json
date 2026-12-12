@@ -1,0 +1,16 @@
+{
+  "class_names": [
+    "bacterial_leaf_blight",
+    "brown_spot",
+    "healthy",
+    "leaf_blast",
+    "leaf_scald",
+    "narrow_brown_spot",
+    "rice_hispa",
+    "sheath_blight"
+  ],
+  "tau": 0.445381224155426,
+  "healthy_class": "healthy",
+  "source": "rice_mobilenet_s1",
+  "test_macro_f1": 0.7018014693494994
+}

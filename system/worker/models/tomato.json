@@ -1,0 +1,18 @@
+{
+  "class_names": [
+    "bacterial_spot",
+    "early_blight",
+    "healthy",
+    "late_blight",
+    "leaf_mold",
+    "mosaic_virus",
+    "septoria_leaf_spot",
+    "spider_mites",
+    "target_spot",
+    "yellow_leaf_curl"
+  ],
+  "tau": 0.6869471073150635,
+  "healthy_class": "healthy",
+  "source": "tomato_mobilenet_s3",
+  "test_macro_f1": 0.9063691055952265
+}

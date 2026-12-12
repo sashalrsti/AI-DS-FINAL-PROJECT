@@ -1,0 +1,12 @@
+{
+  "run_id": "e6_idle_r1",
+  "heartbeats": 299,
+  "never_seen": 0,
+  "lag_ms_p50": 3.23,
+  "lag_ms_p95": 4.09,
+  "lag_ms_max": 13.28,
+  "lag_ms_mean": 3.31,
+  "share_within_1s": 1.0,
+  "pg_replay_lag_ms_mean": 1.1,
+  "H5_p95_within_1s": true
+}

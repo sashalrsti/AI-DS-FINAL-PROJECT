@@ -1,0 +1,14 @@
+{
+  "class_names": [
+    "bacterial_spot",
+    "cercospora_leaf_spot",
+    "healthy",
+    "leaf_curl",
+    "nutrient_deficiency",
+    "powdery_mildew"
+  ],
+  "tau": 0.9556401968002319,
+  "healthy_class": "healthy",
+  "source": "chili_mobilenet_s3",
+  "test_macro_f1": 0.9612433021744179
+}
