@@ -99,7 +99,7 @@ Browser ──HTTPS──> Nginx ──> Gateway ×2 (FastAPI) ──> RabbitMQ 
 | 25 | 6.89 | 0.34 s | 4.57 s | 6.16 / 6.23 |
 | 50 | 11.44 | 1.23 s | 4.08 s | 18.06 / 17.72 |
 
-**E4, scaling** (600-job burst):
+**E4, scaling** (300-job burst after a 90 s warm-up):
 
 | Workers | Throughput (jobs/s) | Speedup | Efficiency |
 |---|---|---|---|
@@ -124,19 +124,32 @@ Browser ──HTTPS──> Nginx ──> Gateway ×2 (FastAPI) ──> RabbitMQ 
 | **H5** 95th-percentile replication lag ≤ 1 s | **Supported.** Worst p95 29.4 ms. |
 
 ### Running it (single machine, Docker Desktop)
+Requirements: Docker Desktop (give it at least 8 GB of memory in its settings), OpenSSL and about 10 GB of free disk. It runs on Apple Silicon and on Intel/AMD machines.
+
+Run the commands one line at a time. First create the settings file:
 ```bash
 cd system
-cp .env.example .env                      # then set the RabbitMQ and MinIO passwords
-./scripts/make_secrets.sh localhost       # random passwords, API key, TLS certificate
+cp .env.example .env
+```
+Open `.env` in a text editor and change the RabbitMQ and MinIO passwords. Then:
+```bash
+./scripts/make_secrets.sh localhost
 docker swarm init
 docker node update --label-add front=true --label-add compute=true --label-add replica=true $(docker node ls -q)
 ./scripts/build_and_push.sh
 ./scripts/deploy.sh
+docker service ls
 ```
-Then open https://localhost. A self-signed certificate shows a browser warning. To avoid it on your own machine, use
-[mkcert](https://github.com/FiloSottile/mkcert):
-`mkcert -install && mkcert -cert-file secrets/tls.crt -key-file secrets/tls.key localhost 127.0.0.1 ::1`.
-A public deployment would use a Let's Encrypt certificate on a real domain instead.
+`make_secrets.sh` creates random database passwords, the API key and a self-signed TLS certificate in `system/secrets/` (never committed). The first build takes 5–15 minutes because of TensorFlow. After deploying, wait about 2 minutes until every service shows its full number of replicas (for example `2/2` and `4/4`), then open https://localhost. The page needs no key: Nginx attaches the API key to every request it forwards.
+
+**Avoiding the browser warning (optional).** The self-signed certificate makes the browser show a warning. To make your own machine trust the site, create the certificate with [mkcert](https://github.com/FiloSottile/mkcert) **before** running `./scripts/deploy.sh`:
+```bash
+mkcert -install
+mkcert -cert-file secrets/tls.crt -key-file secrets/tls.key localhost 127.0.0.1 ::1
+```
+If the stack is already running, remove it with `docker stack rm crop` and deploy again, because Docker secrets cannot change while the stack runs. A public deployment would use a Let's Encrypt certificate on a real domain instead.
+
+**Stopping:** `docker stack rm crop` stops everything; the database data stays in Docker volumes.
 
 How to run the experiments is described in [GUIDE.md](GUIDE.md).
 

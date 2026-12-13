@@ -18,5 +18,5 @@ openssl req -x509 -nodes -newkey rsa:2048 -days 365 \
   -subj "/CN=$HOST" -addext "subjectAltName=$SAN" 2>/dev/null
 chmod 600 secrets/*
 echo "Secrets written to system/secrets/"
-echo "Your API key (paste it into the web page):"
+echo "API key (used by Nginx and the experiment scripts; the web page does not need it):"
 cat secrets/api_key.txt

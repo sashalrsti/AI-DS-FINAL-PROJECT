@@ -245,8 +245,8 @@ docker service ls                    # wait until every REPLICAS column shows n/
 The worker image is large (TensorFlow), so the first build takes 5–10 minutes.
 
 Open **https://localhost** and accept the certificate warning (it is
-self-signed). Choose a crop, upload a leaf photo, paste the API key and press
-Diagnose.
+self-signed). Choose a crop, upload a leaf photo and press **Check leaf**. No key
+is needed in the page: Nginx attaches the API key itself.
 
 **Useful commands**
 ```bash
@@ -380,8 +380,9 @@ so it is always a little higher. Explain this difference in the report.
 ### E4 — Scaling (Node A, ~1 hour, fully automatic)
 
 ```bash
-./run_e4.sh        # 1, 2, 4 workers x 3 repetitions, 600-job bursts
+JOBS=300 ./run_e4.sh
 ```
+This runs 1, 2 and 4 workers with a 300-job burst each, after a 90 s warm-up.
 
 ### E5 — Fault tolerance (laptop + Node B/C, ~40 min)
 
@@ -463,7 +464,7 @@ declaration with how you used AI during implementation.
 | `REPLICAS 0/1` for nginx/gateway | Node labels missing (`docker node inspect node-a --format '{{.Spec.Labels}}'`) |
 | Node B/C can't pull images | `REGISTRY` in `.env` must be your Docker Hub user; run `build_and_push.sh push` and deploy with `deploy.sh` (it passes registry auth) |
 | Nodes can't join the Swarm / overlay doesn't work | Security group ports 2377, 7946 (TCP+UDP), 4789 (UDP) |
-| Browser upload says 401 | Wrong API key: `cat system/secrets/api_key.txt` |
+| Browser upload says 401 | Nginx did not attach the API key: check `docker service logs crop_nginx`, then `docker stack rm crop` and `./scripts/deploy.sh` |
 | Replica never starts | `docker service logs crop_db-replica`. If you changed `repl_password.txt` after the first deploy, remove the old volumes: `docker stack rm crop`, then `docker volume rm crop_pg_primary crop_pg_replica` on the right nodes |
 | `the input device is not a TTY` | Already handled in `toolbox.sh`; update to the latest version from the repo |
 | Lost a job in E5? | Check `docker service logs crop_worker` for `"event": "failed"`. A job fails after 3 attempts (e.g. a corrupt image), which is not the same as a lost job |
